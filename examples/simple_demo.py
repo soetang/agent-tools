@@ -1,5 +1,5 @@
 """
-Simple demo - shows message history in readable format
+Simple demo - shows message history in markdown format
 
 Run with: export MISTRAL_API_KEY=your_key && uv run python examples/simple_demo.py
 """
@@ -31,39 +31,43 @@ def main():
     
     # Run query
     query = "What's the weather in Paris?"
-    print(f"Query: {query}\n")
+    print(f"**Query:** {query}\n")
     response = agent.run(query)
     
-    # Print message history
-    print("\n" + "=" * 80)
-    print("MESSAGE HISTORY")
-    print("=" * 80 + "\n")
+    # Print message history in markdown
+    print("\n---\n")
+    print("## Message History\n")
     
     for idx, msg in enumerate(agent.messages, 1):
-        role = msg['role'].upper()
-        print(f"[{idx}] {role}:")
+        role = msg['role']
         
-        # Show content if present
-        if msg.get('content'):
-            print(f"    {msg['content']}")
+        if role == 'system':
+            print(f"### [{idx}] System\n")
+            print(f"> {msg['content']}\n")
         
-        # Show tool calls if present
-        if msg.get('tool_calls'):
-            print("    Tool calls:")
-            for tc in msg['tool_calls']:
-                name = tc['function']['name']
-                args = tc['function']['arguments']
-                print(f"      - {name}({args})")
+        elif role == 'user':
+            print(f"### [{idx}] User\n")
+            print(f"{msg['content']}\n")
         
-        # Show tool name if it's a tool result
-        if role == 'TOOL':
-            print(f"    Tool: {msg['name']}")
+        elif role == 'assistant':
+            print(f"### [{idx}] Assistant\n")
+            if msg.get('tool_calls'):
+                print("**Tool Calls:**\n")
+                for tc in msg['tool_calls']:
+                    name = tc['function']['name']
+                    args = tc['function']['arguments']
+                    print(f"- `{name}({args})`\n")
+            if msg.get('content'):
+                print(f"{msg['content']}\n")
         
-        print()
+        elif role == 'tool':
+            print(f"### [{idx}] Tool Result: `{msg['name']}`\n")
+            print("```json")
+            print(msg['content'])
+            print("```\n")
     
-    print("=" * 80)
-    print(f"FINAL ANSWER: {response}")
-    print("=" * 80)
+    print("---\n")
+    print(f"**Final Answer:** {response}\n")
 
 
 if __name__ == "__main__":

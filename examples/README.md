@@ -11,7 +11,7 @@ export MISTRAL_API_KEY=your_key_here
 uv run python examples/simple_demo.py
 
 # Or view example output without API key
-cat examples/simple_demo_output.txt
+cat examples/simple_demo_output.md
 ```
 
 ---
