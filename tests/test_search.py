@@ -6,7 +6,6 @@ from agent_tools import DetailLevel, search_tools, tool
 def test_search_tools_empty_query_returns_all():
     """Test that empty query returns all tools."""
 
-    @tool
     def tool1(x: int) -> int:
         """First tool.
 
@@ -18,7 +17,6 @@ def test_search_tools_empty_query_returns_all():
         """
         return x
 
-    @tool
     def tool2(x: int) -> int:
         """Second tool.
 
@@ -30,14 +28,18 @@ def test_search_tools_empty_query_returns_all():
         """
         return x
 
-    results = search_tools("", DetailLevel.NAMES)
+    # Create tool metadata
+    tool1_meta = tool(tool1)
+    tool2_meta = tool(tool2)
+    
+    # Search with tools list
+    results = search_tools([tool1_meta, tool2_meta], "", DetailLevel.NAMES)
     assert len(results) == 2
 
 
 def test_search_tools_filters_by_name():
     """Test that search filters by tool name."""
 
-    @tool
     def get_weather(city: str) -> dict:
         """Get weather.
 
@@ -49,7 +51,6 @@ def test_search_tools_filters_by_name():
         """
         return {}
 
-    @tool
     def get_time() -> str:
         """Get time.
 
@@ -58,7 +59,8 @@ def test_search_tools_filters_by_name():
         """
         return ""
 
-    results = search_tools("weather", DetailLevel.NAMES)
+    tools = [tool(get_weather), tool(get_time)]
+    results = search_tools(tools, "weather", DetailLevel.NAMES)
     assert len(results) == 1
     assert results[0]["name"] == "get_weather"
 
@@ -66,7 +68,6 @@ def test_search_tools_filters_by_name():
 def test_search_tools_filters_by_description():
     """Test that search filters by description."""
 
-    @tool
     def func1(x: int) -> int:
         """This function handles temperature calculations.
 
@@ -78,7 +79,6 @@ def test_search_tools_filters_by_description():
         """
         return x
 
-    @tool
     def func2(x: int) -> int:
         """This function processes data.
 
@@ -90,7 +90,8 @@ def test_search_tools_filters_by_description():
         """
         return x
 
-    results = search_tools("temperature", DetailLevel.NAMES)
+    tools = [tool(func1), tool(func2)]
+    results = search_tools(tools, "temperature", DetailLevel.NAMES)
     assert len(results) == 1
     assert results[0]["name"] == "func1"
 
@@ -98,7 +99,6 @@ def test_search_tools_filters_by_description():
 def test_search_tools_detail_levels():
     """Test different detail levels."""
 
-    @tool
     def example(x: int) -> int:
         """Example tool.
 
@@ -110,20 +110,22 @@ def test_search_tools_detail_levels():
         """
         return x
 
+    tools = [tool(example)]
+
     # Names only
-    names = search_tools("", DetailLevel.NAMES)
+    names = search_tools(tools, "", DetailLevel.NAMES)
     assert "name" in names[0]
     assert "description" not in names[0]
     assert "parameters" not in names[0]
 
     # Descriptions
-    descriptions = search_tools("", DetailLevel.DESCRIPTIONS)
+    descriptions = search_tools(tools, "", DetailLevel.DESCRIPTIONS)
     assert "name" in descriptions[0]
     assert "description" in descriptions[0]
     assert "parameters" not in descriptions[0]
 
     # Full
-    full = search_tools("", DetailLevel.FULL)
+    full = search_tools(tools, "", DetailLevel.FULL)
     assert "name" in full[0]
     assert "description" in full[0]
     assert "parameters" in full[0]
@@ -132,7 +134,6 @@ def test_search_tools_detail_levels():
 def test_search_tools_regex_pattern():
     """Test regex pattern matching."""
 
-    @tool
     def get_user() -> dict:
         """Get user info.
 
@@ -141,7 +142,6 @@ def test_search_tools_regex_pattern():
         """
         return {}
 
-    @tool
     def update_user() -> dict:
         """Update user info.
 
@@ -150,7 +150,6 @@ def test_search_tools_regex_pattern():
         """
         return {}
 
-    @tool
     def get_product() -> dict:
         """Get product info.
 
@@ -159,8 +158,10 @@ def test_search_tools_regex_pattern():
         """
         return {}
 
+    tools = [tool(get_user), tool(update_user), tool(get_product)]
+
     # Search for tools starting with "get"
-    results = search_tools("^get", DetailLevel.NAMES)
+    results = search_tools(tools, "^get", DetailLevel.NAMES)
     assert len(results) == 2
     assert all(tool["name"].startswith("get") for tool in results)
 
@@ -168,7 +169,6 @@ def test_search_tools_regex_pattern():
 def test_search_tools_case_insensitive():
     """Test that search is case insensitive."""
 
-    @tool
     def WeatherAPI(city: str) -> dict:
         """Weather API tool.
 
@@ -180,7 +180,8 @@ def test_search_tools_case_insensitive():
         """
         return {}
 
-    results = search_tools("weather", DetailLevel.NAMES)
+    tools = [tool(WeatherAPI)]
+    results = search_tools(tools, "weather", DetailLevel.NAMES)
     assert len(results) == 1
     assert results[0]["name"] == "WeatherAPI"
 
@@ -188,7 +189,6 @@ def test_search_tools_case_insensitive():
 def test_search_tools_with_string_detail_level():
     """Test that detail_level can be passed as string."""
 
-    @tool
     def test_tool(x: int) -> int:
         """Test tool.
 
@@ -200,15 +200,17 @@ def test_search_tools_with_string_detail_level():
         """
         return x
 
+    tools = [tool(test_tool)]
+
     # Should accept string values
-    names = search_tools("", "names")
+    names = search_tools(tools, "", "names")
     assert "name" in names[0]
     assert "description" not in names[0]
 
-    descriptions = search_tools("", "descriptions")
+    descriptions = search_tools(tools, "", "descriptions")
     assert "name" in descriptions[0]
     assert "description" in descriptions[0]
 
-    full = search_tools("", "full")
+    full = search_tools(tools, "", "full")
     assert "name" in full[0]
     assert "parameters" in full[0]

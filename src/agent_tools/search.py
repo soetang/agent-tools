@@ -5,7 +5,6 @@ from collections.abc import Callable
 from enum import Enum
 from typing import Any
 
-from agent_tools.registry import get_registry
 from agent_tools.tool import ToolMetadata
 
 
@@ -68,18 +67,17 @@ def _search_in_tools(
 
 
 def search_tools(
+    tools: list[ToolMetadata],
     query: str = "",
     detail_level: DetailLevel | str = DetailLevel.DESCRIPTIONS,
 ) -> list[dict[str, Any]]:
     """Search for tools matching a query string.
 
-    This is the primary tool discovery mechanism. Agents call this function
-    to find available tools based on keywords.
-
-    NOTE: This function uses the global registry. When using Agent class,
-    search happens within the agent's tools automatically.
+    This is a utility function for searching a list of tools. When using the Agent
+    class, search happens automatically within the agent's tools via a closure.
 
     Args:
+        tools: List of ToolMetadata to search within.
         query: Search query (regex pattern or keyword). Empty string returns all tools.
         detail_level: How much information to return:
             - "names": Just tool names
@@ -90,19 +88,18 @@ def search_tools(
         List of tool information dictionaries matching the query.
 
     Example:
-        >>> search_tools("weather", detail_level="full")
+        >>> my_tools = [tool1, tool2, tool3]
+        >>> search_tools(my_tools, "weather", detail_level="full")
         [{"name": "get_weather", "description": "...", "parameters": {...}}]
     """
-    registry = get_registry()
-    all_tools = registry.list_all()
-    return _search_in_tools(all_tools, query, detail_level)
+    return _search_in_tools(tools, query, detail_level)
 
 
 SearchFunction = Callable[[str, DetailLevel | str], list[dict[str, Any]]]
 
 
 def create_search_tool_definition(
-    search_fn: SearchFunction = search_tools,
+    search_fn: SearchFunction,
 ) -> dict[str, Any]:
     """Create the JSON tool definition for the search_tools function.
 

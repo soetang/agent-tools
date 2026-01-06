@@ -26,10 +26,10 @@ uv add agent-tools
 ## Quick Start
 
 ```python
-from agent_tools import Agent
-from agent_tools.schema import generate_schema
+from agent_tools import Agent, tool
 
-# Define tools as regular functions
+# Define your tools with @tool decorator
+@tool
 def get_weather(city: str, units: str = "celsius") -> dict:
     """Get current weather for a city.
     
@@ -42,9 +42,40 @@ def get_weather(city: str, units: str = "celsius") -> dict:
     """
     return {"temp": 20, "conditions": "sunny", "humidity": 65}
 
-# Create agent with tools
+@tool
+def get_forecast(city: str, days: int = 3) -> list:
+    """Get weather forecast for a city.
+    
+    Args:
+        city: The name of the city.
+        days: Number of days to forecast (1-7).
+    
+    Returns:
+        List of daily forecasts.
+    """
+    return [{"day": i + 1, "temp": 20 + i, "conditions": "sunny"} for i in range(days)]
+
+@tool
+def convert_temperature(temp: float, from_unit: str, to_unit: str) -> float:
+    """Convert temperature between units.
+    
+    Args:
+        temp: Temperature value.
+        from_unit: Source unit (celsius or fahrenheit).
+        to_unit: Target unit (celsius or fahrenheit).
+    
+    Returns:
+        Converted temperature.
+    """
+    if from_unit == "celsius" and to_unit == "fahrenheit":
+        return (temp * 9/5) + 32
+    elif from_unit == "fahrenheit" and to_unit == "celsius":
+        return (temp - 32) * 5/9
+    return temp
+
+# Create agent with your tools
 # API key is read from MISTRAL_API_KEY environment variable
-agent = Agent(tools=[generate_schema(get_weather)])
+agent = Agent(tools=[get_weather, get_forecast, convert_temperature])
 
 # Agent discovers and uses tools automatically
 response = agent.run("What's the weather in Paris?")
@@ -53,12 +84,14 @@ print(response)
 
 ## How It Works
 
-1. **Tool Definition**: Define tools as regular Python functions with type hints and docstrings
-2. **Schema Generation**: Generate schemas automatically with `generate_schema()`
+1. **Tool Definition**: Define tools with `@tool` decorator - requires type hints and docstrings
+2. **Schema Generation**: `@tool` decorator automatically creates ToolMetadata with JSON schemas
 3. **Progressive Disclosure**: Agent starts with only `search_tools` in context
 4. **Discovery**: Agent searches for relevant tools when needed
 5. **Execution**: Agent calls tools with validated parameters
 6. **Results**: Tool results fed back to agent for final response
+
+**Want to see it in action?** Run `simple_demo.py` to see the exact messages sent to the LLM at each turn!
 
 ## Why Progressive Disclosure?
 
@@ -73,23 +106,39 @@ This enables:
 
 ## Advanced Usage
 
+### Using generate_schema (Alternative to @tool decorator)
+
+If you prefer not to use the decorator:
+
+```python
+from agent_tools import Agent, generate_schema
+
+def get_weather(city: str) -> dict:
+    """Get current weather."""
+    return {"temp": 20, "conditions": "sunny"}
+
+# Explicitly generate schema
+agent = Agent(tools=[generate_schema(get_weather)])
+```
+
 ### Custom Search Function
 
 ```python
-from agent_tools import Agent, SearchFunction
+from agent_tools import Agent, DetailLevel
 
 def custom_search(query: str, detail_level: str) -> list[dict]:
     # Your custom search logic
+    # Should return list of tool metadata dicts
     pass
 
-agent = Agent(api_key=api_key, search_fn=custom_search)
+agent = Agent(tools=[...], search_fn=custom_search)
 ```
 
 ### Custom System Prompt
 
 ```python
 agent = Agent(
-    api_key=api_key,
+    tools=[get_weather, get_forecast],
     system_prompt="You are a specialized agent for weather queries."
 )
 ```
@@ -97,30 +146,48 @@ agent = Agent(
 ### Tool Discovery Levels
 
 ```python
-from agent_tools import search_tools, DetailLevel
+from agent_tools import search_tools, DetailLevel, tool
 
+@tool
+def get_weather(city: str) -> dict:
+    """Get current weather."""
+    return {}
+
+@tool
+def get_time(timezone: str) -> str:
+    """Get current time."""
+    return ""
+
+# Create tool list
+my_tools = [get_weather, get_time]
+
+# Search with different detail levels
 # Just names
-tools = search_tools("weather", DetailLevel.NAMES)
+results = search_tools(my_tools, "weather", DetailLevel.NAMES)
 # [{"name": "get_weather"}, ...]
 
 # Names + descriptions
-tools = search_tools("weather", DetailLevel.DESCRIPTIONS)
+results = search_tools(my_tools, "weather", DetailLevel.DESCRIPTIONS)
 # [{"name": "get_weather", "description": "..."}, ...]
 
 # Full schemas
-tools = search_tools("weather", DetailLevel.FULL)
+results = search_tools(my_tools, "weather", DetailLevel.FULL)
 # [{"name": "get_weather", "description": "...", "parameters": {...}}, ...]
 ```
 
 ## Examples
 
 See the `examples/` directory for complete examples:
-- `weather_agent.py` - Weather queries with multiple tools
+- `simple_demo.py` - **See progressive disclosure in action!** Prints the message history
+- `weather_agent.py` - Complete working example with multiple weather tools
 
 Run an example:
 ```bash
 export MISTRAL_API_KEY=your_key_here
-uv run python examples/weather_agent.py
+uv run python examples/simple_demo.py
+
+# Or view example output without API key
+cat examples/simple_demo_output.txt
 ```
 
 ## Development
@@ -155,5 +222,7 @@ uv run ruff format src/
 MIT
 
 ## Credits
+
+Built with Claude - conversational AI-assisted development.
 
 Based on research from Anthropic on progressive tool disclosure for AI agents.

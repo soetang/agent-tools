@@ -6,9 +6,10 @@ from typing import Any
 from agent_tools.executor import ToolExecutor, format_tool_result
 from agent_tools.mistral_client import MistralClient
 from agent_tools.search import (
+    DetailLevel,
     SearchFunction,
+    _search_in_tools,
     create_search_tool_definition,
-    search_tools,
 )
 from agent_tools.tool import ToolMetadata
 from agent_tools.validation import ToolExecutionError
@@ -35,13 +36,26 @@ class Agent:
             tools: List of tools available to the agent.
             model: Mistral model identifier.
             api_key: Mistral API key. If not provided, reads from MISTRAL_API_KEY env var.
-            search_fn: Custom search function (defaults to built-in search_tools).
+            search_fn: Custom search function (defaults to closure over agent's tools).
             system_prompt: Custom system prompt (optional).
         """
         self.client = MistralClient(model=model, api_key=api_key)
         self.tools = {tool.name: tool for tool in tools}
         self.executor = ToolExecutor(self.tools)
-        self.search_fn = search_fn or search_tools
+        
+        # Create closure-based search function if no custom function provided
+        if search_fn is None:
+            tools_list = list(self.tools.values())
+            
+            def default_search_fn(
+                query: str = "", detail_level: DetailLevel | str = DetailLevel.DESCRIPTIONS
+            ) -> list[dict[str, Any]]:
+                """Search function with captured tools list."""
+                return _search_in_tools(tools_list, query, detail_level)
+            
+            self.search_fn = default_search_fn
+        else:
+            self.search_fn = search_fn
 
         # Build initial system prompt with ONLY search_tools
         self.system_prompt = system_prompt or self._build_system_prompt()

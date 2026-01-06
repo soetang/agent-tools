@@ -1,9 +1,9 @@
 """Example: Weather agent with progressive tool disclosure."""
 
-from agent_tools import Agent
-from agent_tools.schema import generate_schema
+from agent_tools import Agent, tool
 
 
+@tool
 def get_weather(city: str, units: str = "celsius") -> dict:
     """Get current weather for a city.
 
@@ -24,6 +24,7 @@ def get_weather(city: str, units: str = "celsius") -> dict:
     }
 
 
+@tool
 def get_forecast(city: str, days: int = 3) -> list[dict]:
     """Get weather forecast for a city.
 
@@ -38,6 +39,7 @@ def get_forecast(city: str, days: int = 3) -> list[dict]:
     return [{"day": i + 1, "temp": 20 + i, "conditions": "sunny"} for i in range(days)]
 
 
+@tool
 def convert_temperature(temp: float, from_unit: str, to_unit: str) -> float:
     """Convert temperature between units.
 
@@ -59,11 +61,12 @@ def convert_temperature(temp: float, from_unit: str, to_unit: str) -> float:
 
 def main():
     """Run weather agent demo."""
-    # Collect all tool functions
+    # @tool decorator now returns ToolMetadata objects directly
+    # Collect all tool metadata
     tools = [
-        generate_schema(get_weather),
-        generate_schema(get_forecast),
-        generate_schema(convert_temperature),
+        get_weather,  # These are now ToolMetadata objects
+        get_forecast,
+        convert_temperature,
     ]
 
     # Create agent

@@ -1,0 +1,64 @@
+Running: What's the weather in Paris?
+
+================================================================================
+MESSAGE HISTORY (what was sent to LLM)
+================================================================================
+[
+  {
+    "role": "system",
+    "content": "You are a helpful AI agent with access to tools. To discover available tools, use the search_tools function first. Search with keywords related to your task (e.g., 'weather', 'time', 'calculate'). Once you find relevant tools, you can call them to complete the user's request. \n\nImportant: Always search for tools before attempting to use them. The search_tools function is your primary way to discover capabilities."
+  },
+  {
+    "role": "user",
+    "content": "What's the weather in Paris?"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_123",
+        "type": "function",
+        "function": {
+          "name": "search_tools",
+          "arguments": "{\"query\": \"weather\", \"detail_level\": \"full\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "name": "search_tools",
+    "content": "[\n  {\n    \"name\": \"get_weather\",\n    \"description\": \"Get current weather for a city.\",\n    \"parameters\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"city\": {\n          \"type\": \"string\",\n          \"description\": \"The name of the city.\"\n        }\n      },\n      \"required\": [\n        \"city\"\n      ]\n    }\n  }\n]",
+    "tool_call_id": "call_123"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_456",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"city\": \"Paris\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "name": "get_weather",
+    "content": "{\n  \"city\": \"Paris\",\n  \"temp\": 20,\n  \"conditions\": \"sunny\"\n}",
+    "tool_call_id": "call_456"
+  },
+  {
+    "role": "assistant",
+    "content": "The current weather in Paris is sunny with a temperature of 20°C.",
+    "tool_calls": null
+  }
+]
+
+================================================================================
+FINAL RESPONSE: The current weather in Paris is sunny with a temperature of 20°C.
+================================================================================

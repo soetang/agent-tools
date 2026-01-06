@@ -26,17 +26,17 @@ class ToolMetadata:
     return_type: type | None = None
 
 
-def tool(func: Callable[P, R]) -> Callable[P, R]:
-    """Decorator to register a function as an agent tool.
+def tool(func: Callable[P, R]) -> ToolMetadata:
+    """Decorator to convert a function into tool metadata.
 
     Extracts metadata from the function's signature and docstring,
-    then registers it in the global tool registry.
+    and returns a ToolMetadata object that can be passed to an Agent.
 
     Args:
-        func: The function to register as a tool.
+        func: The function to convert to a tool.
 
     Returns:
-        The original function, unchanged.
+        ToolMetadata object containing the function and its schema.
 
     Example:
         >>> @tool
@@ -51,11 +51,9 @@ def tool(func: Callable[P, R]) -> Callable[P, R]:
         ...         Dictionary with temperature, conditions, humidity.
         ...     '''
         ...     return {"temp": 20, "conditions": "sunny"}
+        ...
+        >>> agent = Agent(tools=[get_weather])
     """
-    from agent_tools.registry import register_tool
     from agent_tools.schema import generate_schema
 
-    metadata = generate_schema(func)
-    register_tool(metadata)
-
-    return func
+    return generate_schema(func)

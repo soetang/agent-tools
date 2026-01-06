@@ -1,13 +1,11 @@
 """Tests for tool decorator and metadata."""
 
-from agent_tools import tool
-from agent_tools.registry import get_registry
+from agent_tools.tool import ToolMetadata, tool
 
 
-def test_tool_decorator_registers_function():
-    """Test that @tool decorator registers function."""
+def test_tool_decorator_returns_metadata():
+    """Test that @tool decorator returns ToolMetadata."""
 
-    @tool
     def test_func(x: int) -> int:
         """Test function.
 
@@ -18,19 +16,18 @@ def test_tool_decorator_registers_function():
             The same integer.
         """
         return x
+    
+    metadata = tool(test_func)
 
-    registry = get_registry()
-    metadata = registry.get("test_func")
-
-    assert metadata is not None
+    # @tool now returns ToolMetadata, not the function
+    assert isinstance(metadata, ToolMetadata)
     assert metadata.name == "test_func"
     assert "test function" in metadata.description.lower()
 
 
-def test_tool_decorator_preserves_function():
-    """Test that @tool doesn't modify the function."""
+def test_tool_metadata_contains_function():
+    """Test that ToolMetadata contains the original function."""
 
-    @tool
     def add(a: int, b: int) -> int:
         """Add two numbers.
 
@@ -43,5 +40,9 @@ def test_tool_decorator_preserves_function():
         """
         return a + b
 
-    result = add(2, 3)
+    metadata = tool(add)
+    
+    # Metadata should contain the function
+    assert metadata.function is add
+    result = metadata.function(2, 3)
     assert result == 5
