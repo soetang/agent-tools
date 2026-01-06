@@ -178,11 +178,10 @@ results = search_tools(my_tools, "weather", DetailLevel.FULL)
 
 ## Examples
 
-See the `examples/` directory for complete examples:
-- `simple_demo.py` - **See progressive disclosure in action!** Prints the message history
-- `weather_agent.py` - Complete working example with multiple weather tools
+See the `examples/` directory:
+- `simple_demo.py` - **See progressive disclosure in action!** Prints the message history showing how the agent discovers and uses tools
 
-Run an example:
+Run the example:
 ```bash
 export MISTRAL_API_KEY=your_key_here
 uv run python examples/simple_demo.py
