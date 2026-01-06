@@ -4,25 +4,25 @@
 
 ## Message History
 
-### [1] System
+### Message 1: system
 
-> You are a helpful AI agent with access to tools. To discover available tools, use the search_tools function first. Search with keywords related to your task (e.g., 'weather', 'time', 'calculate'). Once you find relevant tools, you can call them to complete the user's request. 
->
-> Important: Always search for tools before attempting to use them. The search_tools function is your primary way to discover capabilities.
+You are a helpful AI agent with access to tools. To discover available tools, use the search_tools function first. Search with keywords related to your task (e.g., 'weather', 'time', 'calculate'). Once you find relevant tools, you can call them to complete the user's request. 
 
-### [2] User
+Important: Always search for tools before attempting to use them. The search_tools function is your primary way to discover capabilities.
+
+### Message 2: user
 
 What's the weather in Paris?
 
-### [3] Assistant
+### Message 3: assistant
 
 **Tool Calls:**
+- search_tools(`{"query": "weather", "detail_level": "full"}`)
 
-- `search_tools({"query": "weather", "detail_level": "full"})`
+### Message 4: tool
 
-### [4] Tool Result: `search_tools`
+**Tool:** search_tools
 
-```json
 [
   {
     "name": "get_weather",
@@ -41,25 +41,23 @@ What's the weather in Paris?
     }
   }
 ]
-```
 
-### [5] Assistant
+### Message 5: assistant
 
 **Tool Calls:**
+- get_weather(`{"city": "Paris"}`)
 
-- `get_weather({"city": "Paris"})`
+### Message 6: tool
 
-### [6] Tool Result: `get_weather`
+**Tool:** get_weather
 
-```json
 {
   "city": "Paris",
   "temp": 20,
   "conditions": "sunny"
 }
-```
 
-### [7] Assistant
+### Message 7: assistant
 
 The current weather in Paris is sunny with a temperature of 20°C.
 

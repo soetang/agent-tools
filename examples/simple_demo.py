@@ -41,30 +41,24 @@ def main():
     for idx, msg in enumerate(agent.messages, 1):
         role = msg['role']
         
-        if role == 'system':
-            print(f"### [{idx}] System\n")
-            print(f"> {msg['content']}\n")
+        print(f"### Message {idx}: {role}\n")
         
-        elif role == 'user':
-            print(f"### [{idx}] User\n")
+        # Content
+        if msg.get('content'):
             print(f"{msg['content']}\n")
         
-        elif role == 'assistant':
-            print(f"### [{idx}] Assistant\n")
-            if msg.get('tool_calls'):
-                print("**Tool Calls:**\n")
-                for tc in msg['tool_calls']:
-                    name = tc['function']['name']
-                    args = tc['function']['arguments']
-                    print(f"- `{name}({args})`\n")
-            if msg.get('content'):
-                print(f"{msg['content']}\n")
+        # Tool calls
+        if msg.get('tool_calls'):
+            print("**Tool Calls:**")
+            for tc in msg['tool_calls']:
+                name = tc['function']['name']
+                args = tc['function']['arguments']
+                print(f"- {name}(`{args}`)")
+            print()
         
-        elif role == 'tool':
-            print(f"### [{idx}] Tool Result: `{msg['name']}`\n")
-            print("```json")
-            print(msg['content'])
-            print("```\n")
+        # Tool name for tool results
+        if role == 'tool':
+            print(f"**Tool:** {msg['name']}\n")
     
     print("---\n")
     print(f"**Final Answer:** {response}\n")
