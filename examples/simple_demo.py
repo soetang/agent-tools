@@ -34,33 +34,30 @@ def main():
     print(f"Query: {query}\n")
     response = agent.run(query)
     
-    # Print message history in simple format
+    # Print message history
     print("\n" + "=" * 80)
-    print("CONVERSATION HISTORY")
+    print("MESSAGE HISTORY")
     print("=" * 80 + "\n")
     
     for idx, msg in enumerate(agent.messages, 1):
         role = msg['role'].upper()
+        print(f"[{idx}] {role}:")
         
-        if role == 'SYSTEM':
-            print(f"[{idx}] {role}: <system prompt>")
+        # Show content if present
+        if msg.get('content'):
+            print(f"    {msg['content']}")
         
-        elif role == 'USER':
-            print(f"[{idx}] {role}: {msg['content']}")
+        # Show tool calls if present
+        if msg.get('tool_calls'):
+            print("    Tool calls:")
+            for tc in msg['tool_calls']:
+                name = tc['function']['name']
+                args = tc['function']['arguments']
+                print(f"      - {name}({args})")
         
-        elif role == 'ASSISTANT':
-            if msg.get('tool_calls'):
-                for tc in msg['tool_calls']:
-                    name = tc['function']['name']
-                    args = tc['function']['arguments']
-                    print(f"[{idx}] {role}: calls {name}({args})")
-            else:
-                print(f"[{idx}] {role}: {msg['content']}")
-        
-        elif role == 'TOOL':
-            tool_name = msg['name']
-            result = msg['content'][:100]
-            print(f"[{idx}] {role} ({tool_name}): {result}...")
+        # Show tool name if it's a tool result
+        if role == 'TOOL':
+            print(f"    Tool: {msg['name']}")
         
         print()
     

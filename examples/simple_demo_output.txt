@@ -1,30 +1,58 @@
 Query: What's the weather in Paris?
 
 ================================================================================
-CONVERSATION HISTORY
+MESSAGE HISTORY
 ================================================================================
 
-[1] SYSTEM: <system prompt>
+[1] SYSTEM:
+    You are a helpful AI agent with access to tools. To discover available tools, use the search_tools function first. Search with keywords related to your task (e.g., 'weather', 'time', 'calculate'). Once you find relevant tools, you can call them to complete the user's request. 
 
-[2] USER: What's the weather in Paris?
+Important: Always search for tools before attempting to use them. The search_tools function is your primary way to discover capabilities.
 
-[3] ASSISTANT: calls search_tools({"query": "weather", "detail_level": "full"})
+[2] USER:
+    What's the weather in Paris?
 
-[4] TOOL (search_tools): [
+[3] ASSISTANT:
+    
+    Tool calls:
+      - search_tools({"query": "weather", "detail_level": "full"})
+
+[4] TOOL:
+    Tool: search_tools
+    [
   {
     "name": "get_weather",
     "description": "Get current weather for a city.",
-    "paramet...
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "city": {
+          "type": "string",
+          "description": "The name of the city."
+        }
+      },
+      "required": [
+        "city"
+      ]
+    }
+  }
+]
 
-[5] ASSISTANT: calls get_weather({"city": "Paris"})
+[5] ASSISTANT:
+    
+    Tool calls:
+      - get_weather({"city": "Paris"})
 
-[6] TOOL (get_weather): {
+[6] TOOL:
+    Tool: get_weather
+    {
   "city": "Paris",
   "temp": 20,
   "conditions": "sunny"
-}...
+}
 
-[7] ASSISTANT: The current weather in Paris is sunny with a temperature of 20°C.
+[7] ASSISTANT:
+    The current weather in Paris is sunny with a temperature of 20°C.
 
 ================================================================================
 FINAL ANSWER: The current weather in Paris is sunny with a temperature of 20°C.
