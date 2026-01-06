@@ -1,5 +1,5 @@
 """
-Simple demo - just shows the message history
+Simple demo - shows message history in readable format
 
 Run with: export MISTRAL_API_KEY=your_key && uv run python examples/simple_demo.py
 """
@@ -30,17 +30,42 @@ def main():
     agent = Agent(tools=[get_weather, calculate])
     
     # Run query
-    print("Running: What's the weather in Paris?\n")
-    response = agent.run("What's the weather in Paris?")
+    query = "What's the weather in Paris?"
+    print(f"Query: {query}\n")
+    response = agent.run(query)
     
-    # Print message history
+    # Print message history in simple format
     print("\n" + "=" * 80)
-    print("MESSAGE HISTORY (what was sent to LLM)")
+    print("CONVERSATION HISTORY")
+    print("=" * 80 + "\n")
+    
+    for idx, msg in enumerate(agent.messages, 1):
+        role = msg['role'].upper()
+        
+        if role == 'SYSTEM':
+            print(f"[{idx}] {role}: <system prompt>")
+        
+        elif role == 'USER':
+            print(f"[{idx}] {role}: {msg['content']}")
+        
+        elif role == 'ASSISTANT':
+            if msg.get('tool_calls'):
+                for tc in msg['tool_calls']:
+                    name = tc['function']['name']
+                    args = tc['function']['arguments']
+                    print(f"[{idx}] {role}: calls {name}({args})")
+            else:
+                print(f"[{idx}] {role}: {msg['content']}")
+        
+        elif role == 'TOOL':
+            tool_name = msg['name']
+            result = msg['content'][:100]
+            print(f"[{idx}] {role} ({tool_name}): {result}...")
+        
+        print()
+    
     print("=" * 80)
-    print(json.dumps(agent.messages, indent=2, default=str))
-    
-    print("\n" + "=" * 80)
-    print(f"FINAL RESPONSE: {response}")
+    print(f"FINAL ANSWER: {response}")
     print("=" * 80)
 
 
