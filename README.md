@@ -13,14 +13,15 @@ A Python library for building AI agents with progressive tool disclosure. Instea
 
 ## Installation
 
-```bash
-pip install agent-tools
-```
-
-Or with uv:
+> **Note**: This library is not yet published to PyPI. To use it, clone the repository and install locally.
 
 ```bash
-uv add agent-tools
+# Clone the repository
+git clone https://github.com/yourusername/agent-tools.git
+cd agent-tools
+
+# Install dependencies and run
+uv sync
 ```
 
 ## Quick Start
